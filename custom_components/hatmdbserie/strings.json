@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Setup TMDB Serie Weekly Premieres",
+        "description": "Provide your TMDB API Read Access Token. The integration will fetch the top 3 series premiering this week in France every Monday at 03:00.",
+        "data": {
+          "api_token": "TMDB Read Access Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_token": "The token is invalid or the TMDB API is unreachable. Please check your Read Access Token."
+    },
+    "abort": {
+      "already_configured": "This integration is already configured. Only one instance is allowed."
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh serie data",
+      "description": "Manually refresh serie premieres from TMDB"
+    }
+  }
+}

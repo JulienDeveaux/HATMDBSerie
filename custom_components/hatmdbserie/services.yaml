@@ -1,0 +1,4 @@
+refresh:
+  name: Refresh serie data
+  description: Manually refresh serie premieres data from TMDB
+  fields: {}
