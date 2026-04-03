@@ -33,7 +33,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: MyConfigEntry) ->
 
     await coordinator.async_config_entry_first_refresh()
 
-    if not coordinator.data:
+    if coordinator.data is None:
         raise ConfigEntryNotReady("Failed to fetch initial data from TMDB")
 
     config_entry.runtime_data = RuntimeData(coordinator=coordinator)

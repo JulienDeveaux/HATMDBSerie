@@ -38,23 +38,8 @@ class TMDBSerieMediaSource(MediaSource):
 
     async def async_resolve_media(self, item: MediaSourceItem) -> PlayMedia:
         """Resolve media item to playable URL."""
-        serie_id = item.identifier
-
-        config_entries = self.hass.config_entries.async_loaded_entries(DOMAIN)
-        if not config_entries:
-            raise Unresolvable("Integration not configured")
-
-        coordinator = config_entries[0].runtime_data.coordinator
-
-        serie = next(
-            (s for s in coordinator.data if s.id == serie_id),
-            None,
-        )
-
-        if not serie:
-            raise Unresolvable(f"Serie {serie_id} not found")
-
-        url = f"/api/hatmdbserie/poster/{serie_id}.jpg"
+        rank = item.identifier
+        url = f"/api/hatmdbserie/poster/{rank}.jpg"
         return PlayMedia(url=url, mime_type="image/jpeg")
 
     async def async_browse_media(self, item: MediaSourceItem) -> BrowseMediaSource:
@@ -77,33 +62,31 @@ class TMDBSerieMediaSource(MediaSource):
                 children=[
                     BrowseMediaSource(
                         domain=DOMAIN,
-                        identifier=serie.id,
+                        identifier=str(rank),
                         media_class=MediaClass.IMAGE,
                         media_content_type=MediaType.IMAGE,
-                        title=f"{serie.title} (S{serie.season_number})",
+                        title=f"#{rank} {serie.title} (S{serie.season_number})",
                         can_play=True,
                         can_expand=False,
-                        thumbnail=f"/api/hatmdbserie/poster/{serie.id}.jpg",
+                        thumbnail=f"/api/hatmdbserie/poster/{rank}.jpg",
                     )
-                    for serie in coordinator.data
+                    for rank, serie in enumerate(coordinator.data, 1)
                 ],
             )
 
-        serie = next(
-            (s for s in coordinator.data if s.id == item.identifier),
-            None,
-        )
-
-        if not serie:
-            raise Unresolvable(f"Serie {item.identifier} not found")
+        try:
+            rank = int(item.identifier)
+            serie = coordinator.data[rank - 1]
+        except (ValueError, IndexError):
+            raise Unresolvable(f"Serie rank {item.identifier} not found")
 
         return BrowseMediaSource(
             domain=DOMAIN,
-            identifier=serie.id,
+            identifier=str(rank),
             media_class=MediaClass.IMAGE,
             media_content_type=MediaType.IMAGE,
-            title=f"{serie.title} (S{serie.season_number})",
+            title=f"#{rank} {serie.title} (S{serie.season_number})",
             can_play=True,
             can_expand=False,
-            thumbnail=f"/api/hatmdbserie/poster/{serie.id}.jpg",
+            thumbnail=f"/api/hatmdbserie/poster/{rank}.jpg",
         )

@@ -32,7 +32,7 @@ class TMDBSerieServicesSetup:
         """Manually refresh TMDB series data."""
         _LOGGER.info("Manual refresh triggered")
 
-        config_entries = self.hass.config_entries.async_entries(DOMAIN)
+        config_entries = self.hass.config_entries.async_loaded_entries(DOMAIN)
 
         if not config_entries:
             _LOGGER.warning("No HATMDBSerie config entries found")

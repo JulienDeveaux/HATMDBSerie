@@ -3,10 +3,10 @@
   "name": "TMDB Serie Weekly Premieres",
   "codeowners": ["@JulienDeveaux"],
   "config_flow": true,
-  "dependencies": ["http"],
+  "dependencies": ["http", "media_source"],
   "documentation": "https://github.com/JulienDeveaux/HATMDBSerie",
   "iot_class": "cloud_polling",
   "requirements": ["requests>=2.32.5"],
   "single_config_entry": true,
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

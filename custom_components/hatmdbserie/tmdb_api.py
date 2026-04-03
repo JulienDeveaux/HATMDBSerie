@@ -119,19 +119,29 @@ class TMDBApi:
         return resp.json()
 
     def _discover(self, date_from: str, date_to: str) -> list[dict[str, Any]]:
-        """Return the first page of shows airing in France within the date window."""
-        data = self._get(
-            "/discover/tv",
-            **{
-                "air_date.gte": date_from,
-                "air_date.lte": date_to,
-            },
-            watch_region="FR",
-            sort_by="popularity.desc",
-            language="fr-FR",
-            page=1,
-        )
-        return data.get("results", [])[:TMDB_DISCOVER_CANDIDATES]
+        """Return shows airing in France within the date window (multiple pages)."""
+        results: list[dict[str, Any]] = []
+        page = 1
+        while len(results) < TMDB_DISCOVER_CANDIDATES:
+            data = self._get(
+                "/discover/tv",
+                **{
+                    "air_date.gte": date_from,
+                    "air_date.lte": date_to,
+                },
+                watch_region="FR",
+                sort_by="popularity.desc",
+                language="fr-FR",
+                page=page,
+            )
+            page_results = data.get("results", [])
+            if not page_results:
+                break
+            results.extend(page_results)
+            if page >= data.get("total_pages", 1):
+                break
+            page += 1
+        return results[:TMDB_DISCOVER_CANDIDATES]
 
     def _check_premiere(
         self, show: dict[str, Any], week_start: str

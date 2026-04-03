@@ -17,9 +17,9 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class TMDBSeriePosterView(HomeAssistantView):
-    """View to serve serie poster images."""
+    """View to serve serie poster images by rank (1, 2, 3)."""
 
-    url = "/api/hatmdbserie/poster/{serie_id}"
+    url = "/api/hatmdbserie/poster/{rank}"
     name = "api:hatmdbserie:poster"
     requires_auth = False  # Media players need unauthenticated access
 
@@ -27,27 +27,16 @@ class TMDBSeriePosterView(HomeAssistantView):
         """Initialize view."""
         self.hass = hass
 
-    async def get(self, request: web.Request, serie_id: str) -> web.Response:
-        """Serve poster image."""
-        serie_id = serie_id.replace(".jpg", "")
+    async def get(self, request: web.Request, rank: str) -> web.Response:
+        """Serve poster image by rank."""
+        rank = rank.replace(".jpg", "")
 
-        if not (config_entries := self.hass.config_entries.async_loaded_entries(DOMAIN)):
-            raise HTTPNotFound
-
-        coordinator = config_entries[0].runtime_data.coordinator
-
-        serie = next(
-            (s for s in coordinator.data if s.id == serie_id),
-            None,
-        )
-
-        if not serie or not serie.local_poster_path:
-            _LOGGER.warning("Poster not found for serie ID: %s", serie_id)
+        if not rank.isdigit() or not 1 <= int(rank) <= 3:
             return web.Response(status=404, text="Poster not found")
 
-        poster_path = Path(serie.local_poster_path)
+        poster_path = Path(f"/media/tmdb_serie/{rank}.jpg")
         if not poster_path.exists():
             _LOGGER.warning("Poster file does not exist: %s", poster_path)
-            return web.Response(status=404, text="Poster file not found")
+            return web.Response(status=404, text="Poster not found")
 
         return web.FileResponse(poster_path)
